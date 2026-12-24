@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أنجز - تطبيق أندرويد فيه 313 أداة ومساعد يفهم طلبك</title>
+<meta name="description" content="ادمج PDF واضغط الفيديو واكتب العقود واحسب القسط من هاتفك. اكتب ما تريد والمساعد ينفّذه. مجاني ويعمل دون إنترنت.">
+<meta property="og:title" content="أنجز">
+<meta property="og:description" content="313 أداة للملفات والصور والحسابات في تطبيق أندرويد واحد مجاني.">
+<meta property="og:image" content="https://mahmoud112222.github.io/anjez/icon-512.png">
+<meta name="theme-color" content="#2447f9">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face { font-family: Alex; src: url(alex-ar.woff2); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF }
+@font-face { font-family: Alex; src: url(alex-la.woff2); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F }
+@font-face { font-family: Plex; src: url(plex-ar.woff2); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF }
+@font-face { font-family: Plex; src: url(plex-la.woff2); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F }
+* { box-sizing: border-box; margin: 0 }
+body { font: 18px/1.75 Plex, sans-serif; color: #14172b; background: #f1f4fc }
+h1, h2, .get { font-family: Alex, sans-serif }
+.in { width: min(1080px, 100% - 40px); margin-inline: auto }
+header { background: #2447f9; color: #fff; overflow: hidden }
+header .in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: end; padding-top: 64px }
+.about { padding-bottom: 72px; align-self: center }
+.brand { display: flex; align-items: center; gap: 14px; font: 700 26px Alex, sans-serif; margin-bottom: 28px }
+.brand img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 0 0 2px #ffffff40 }
+h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 800; line-height: 1.3; text-wrap: balance }
+.about p { margin: 18px 0 28px; max-width: 34em; color: #e6ebff }
+.get { display: inline-block; background: #ffc933; color: #14172b; font-weight: 700; font-size: 20px; padding: 16px 34px; border-radius: 16px; text-decoration: none }
+.get:hover { background: #ffd75f }
+.get:focus-visible, summary:focus-visible { outline: 3px solid #14172b; outline-offset: 3px }
+.meta { display: block; margin-top: 12px; font-size: 15px; color: #dbe2ff }
+.shots { display: flex; justify-content: center; gap: 18px }
+.shots img { width: 48%; max-width: 250px; height: auto; border-radius: 26px 26px 0 0; border: 6px solid #14172b; border-bottom: 0; display: block }
+.shots img + img { margin-top: 56px }
+section { padding: 64px 0 }
+h2 { font-size: 30px; font-weight: 700; margin-bottom: 24px }
+.say { display: grid; grid-template-columns: 1fr 260px; gap: 48px; align-items: center }
+.say ul { list-style: none; padding: 0; display: grid; gap: 12px; justify-items: start }
+.say li { background: #2447f9; color: #fff; padding: 10px 20px; border-radius: 20px 4px 20px 20px }
+.say p { margin-top: 22px; max-width: 38em }
+.say img { width: 100%; height: auto; border-radius: 26px; border: 6px solid #14172b }
+.cats { background: #fff }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 48px }
+dl div { padding: 14px 0; border-bottom: 1px solid #dfe4f3 }
+dt { font: 700 19px Alex, sans-serif }
+dd { margin: 0; color: #4b516b }
+ol { padding-inline-start: 1.3em; display: grid; gap: 12px; max-width: 42em }
+details { margin-top: 26px; max-width: 42em }
+summary { cursor: pointer; font-weight: 700 }
+code { direction: ltr; unicode-bidi: isolate; display: block; margin-top: 8px; font-size: 14px; overflow-wrap: anywhere }
+footer { background: #14172b; color: #dbe2ff; padding: 34px 0 }
+footer p + p { font-size: 15px; margin-top: 6px }
+@media (max-width: 780px) {
+  header .in, .say { grid-template-columns: 1fr; gap: 28px }
+  header .in { padding-top: 36px } .about { padding-bottom: 0 }
+  .shots { height: 330px } .get { display: block; text-align: center }
+  .say img { max-width: 260px; margin-inline: auto; display: block } section { padding: 48px 0 }
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="about">
+    <div class="brand"><img src="icon.svg" alt="">أنجز</div>
+    <h1>اكتب ما تريد، والتطبيق ينفّذه</h1>
+    <p>313 أداة للملفات والصور والفيديو والعقود والحسابات في تطبيق واحد. مجاني، ويعمل دون إنترنت، وملفاتك لا تغادر هاتفك.</p>
+    <a class="get" href="https://github.com/mahmoud112222/anjez/releases/latest/download/Anjez.apk">حمّل التطبيق</a>
+    <span class="meta">الإصدار 2.1.1، حجمه 37 ميجابايت، لأندرويد 8 وأحدث</span>
+  </div>
+  <div class="shots"><img src="home.jpg" width="476" height="1055" alt="الشاشة الرئيسية للتطبيق"><img src="tools.jpg" width="476" height="1055" alt="أقسام الأدوات"></div>
+</div></header>
+<main>
+<section><div class="in say">
+  <div><h2>جرّب أن تكتب له</h2>
+    <ul><li>ادمج الملفات ثم اضغطها</li><li>قسط قرض 250000 بفائدة 18% على 4 سنين</li><li>عقد إيجار بين أحمد ومحمود بمبلغ 4000</li><li>استخرج النص من الصورة</li></ul>
+    <p>المساعد مدمج داخل التطبيق. يختار الأداة ويملأ خاناتها من كلامك، ويمكنك تعديل أي قيمة. وإن أخطأ الفهم فاختر الأداة بنفسك.</p></div>
+  <img src="chat.jpg" width="476" height="1055" alt="المساعد يحسب القسط الشهري لقرض">
+</div></section>
+<section class="cats"><div class="in"><h2>ماذا يوجد بداخله؟</h2><dl>
+  <div><dt>ملفات PDF</dt><dd>دمج وتقسيم وضغط وتوقيع وتحويل إلى Word</dd></div>
+  <div><dt>مستندات وتحويل</dt><dd>Word وExcel وPowerPoint، ورسم بياني من جدول</dd></div>
+  <div><dt>الصور</dt><dd>إزالة الخلفية، ومسح الورق، وصور جواز السفر</dd></div>
+  <div><dt>الفيديو والصوت</dt><dd>ضغط وقص وتسريع، واستخراج الصوت</dd></div>
+  <div><dt>خطابات وعقود وفواتير</dt><dd>سيرة ذاتية وعقد إيجار وفاتورة جاهزة للطباعة</dd></div>
+  <div><dt>حاسبات ومحوّلات</dt><dd>قروض وزكاة ومواقيت صلاة وكميات بناء</dd></div>
+  <div><dt>النصوص</dt><dd>تفقيط ومقارنة وتشفير رسائل</dd></div>
+  <div><dt>أدوات تفاعلية</dt><dd>مسبحة وملقّن ولوحة نقاط ومسجّل صوت</dd></div>
+</dl></div></section>
+<section><div class="in"><h2>طريقة التثبيت</h2>
+  <ol><li>اضغط «حمّل التطبيق»، ثم افتح الملف <bdi>Anjez.apk</bdi> بعد اكتمال التحميل.</li>
+  <li>إذا ظهرت رسالة عن المصادر غير المعروفة، فهذا لأن التطبيق ليس من متجر Google Play. اسمح للمتصفح بالتثبيت إن كنت تثق بمن أرسل لك هذه الصفحة.</li>
+  <li>اضغط «تثبيت»، وستجد أيقونة أنجز بين تطبيقاتك.</li></ol>
+  <details><summary>التأكد من سلامة الملف</summary>بصمة SHA-256 للإصدار 2.1.1:<code>CC9A6CEFBB9C4FB09109BFE3B63EA789884878234CE8AB567DB3B0E1F121E852</code></details>
+</div></section>
+</main>
+<footer><div class="in"><p>تم عمل هذا التطبيق بواسطة م محمود شعبان</p><p>التطبيق لا يجمع بيانات عنك. موقع الاستضافة يعدّ مرات التحميل فقط.</p></div></footer>
+</body>
+</html>
