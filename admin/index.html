@@ -36,6 +36,7 @@
     <button type="button" role="tab" data-p="msg">رسالة جديدة</button>
     <button type="button" role="tab" data-p="sent">المنشور الآن</button>
     <button type="button" role="tab" data-p="users">المستخدمون</button>
+    <button type="button" role="tab" data-p="paid">الاشتراك</button>
     <button type="button" role="tab" data-p="web">تحديث تلقائي</button>
     <button type="button" role="tab" data-p="apk">إصدار جديد</button>
   </nav>
@@ -56,16 +57,20 @@
   <section id="p-sent" class="card" role="tabpanel"><h2>ما يراه المستخدمون الآن</h2><div id="list"></div></section>
 
   <section id="p-users" class="card" role="tabpanel">
-    <h2>أسماء المستخدمين</h2>
+    <h2>المستخدمون</h2>
     <div id="u-on" hidden>
-      <p id="u-count"></p>
-      <label>بحث بالاسم<input id="u-find" type="search"></label>
+      <div id="u-stats"></div>
+      <div class="two">
+        <label>بحث بالاسم أو الكود<input id="u-find" type="search"></label>
+        <label>عرض<select id="u-only"><option value="">الكل</option><option value="named">من كتبوا أسماءهم</option><option value="paid">المشتركون</option></select></label>
+      </div>
+      <p id="u-note"></p>
       <ul id="u-list"></ul>
       <button type="button" id="u-load">تحديث القائمة</button>
-      <button type="button" id="u-stop" class="ghost">إيقاف تسجيل الأسماء</button>
+      <button type="button" id="u-stop" class="ghost">إيقاف التسجيل</button>
     </div>
     <form id="u-setup" hidden autocomplete="off">
-      <p>تظهر هنا أسماء من كتبوا أسماءهم في التطبيق. يلزم مكان مجاني تُحفظ فيه، وإعداده مرة واحدة:</p>
+      <p>يظهر هنا من وافق داخل التطبيق، باسمه أو بلا اسم. يلزم مكان مجاني تُحفظ فيه، وإعداده مرة واحدة:</p>
       <ol>
         <li>أنشئ حسابًا ومشروعًا جديدًا في <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase</a>.</li>
         <li>اضغط «نسخ كود الإعداد»، ثم افتح SQL Editor في المشروع والصق الكود واضغط Run.<button type="button" id="u-sql">نسخ كود الإعداد</button></li>
@@ -76,6 +81,19 @@
       <button class="main">فحص وتشغيل</button>
     </form>
   </section>
+
+  <form id="p-paid" class="card" role="tabpanel">
+    <h2>جعل التطبيق مدفوعًا</h2>
+    <p id="d-now" class="info"></p>
+    <label class="check"><input type="checkbox" id="d-on"><span>تشغيل الاشتراك<small>بعد الفترة المجانية تطلب الأدوات المدفوعة الاشتراك قبل التنفيذ</small></span></label>
+    <label>السعر كما يراه المستخدم<input id="d-price" maxlength="60" placeholder="50 جنيهًا في الشهر"></label>
+    <label>طريقة الدفع<textarea id="d-info" rows="3" maxlength="600" placeholder="حوّل المبلغ إلى رقم المحفظة، ثم أرسل صورة التحويل مع كودك."></textarea></label>
+    <label>رابط التواصل<small>في رابط واتساب (https://wa.me/رقمك) يُكتب كود المستخدم في الرسالة وحده</small><input id="d-link" type="url" dir="ltr" placeholder="https://wa.me/201234567890" pattern="https://.*" title="رابط يبدأ بـ https://"></label>
+    <label>أيام مجانية<small>لكل مستخدم من أول استخدام، وللحاليين من يوم تشغيل الاشتراك</small><input id="d-free" type="number" min="0" max="365" step="1" value="14" required></label>
+    <fieldset><legend>الأقسام المدفوعة</legend><div id="d-cats"></div></fieldset>
+    <p>بعد الدفع افتح «المستخدمون»، ابحث بالكود الذي أرسله المستخدم، واضغط «تفعيل الاشتراك».</p>
+    <button class="main">حفظ</button>
+  </form>
 
   <form id="p-web" class="card" role="tabpanel">
     <h2>تحديث يصل دون تثبيت</h2>

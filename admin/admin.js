@@ -62,7 +62,7 @@ function draw() {
   $('list').replaceChildren(...(out.length ? out : [el('p', 'لا يوجد شيء منشور. ابدأ من «رسالة جديدة».')]))
 }
 async function enter(v) { token = v.token; await useKey(v.key); await load() }
-function opened() { draw(); show('app'); tab('msg') }
+function opened() { draw(); drawPaid(); show('app'); tab('msg') }
 
 form('setup', async () => {
   status('جارٍ الفحص…'); let k; try { k = JSON.parse(await $('s-key').files[0].text()) } catch { bad('هذا ليس ملف المفتاح. اختر admin-key.json.') }
@@ -83,22 +83,36 @@ form('p-msg', async () => {
 })
 
 // ---------- أسماء المستخدمين ----------
-async function names(at) {
-  let r; try { r = await fetch(at.url + '/rest/v1/rpc/anjez_list', { method: 'POST', cache: 'no-store', headers: { apikey: at.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) }) } catch { bad('تعذّر الاتصال بـ Supabase. تأكد من عنوان المشروع ومن الإنترنت. المشروع المجاني يتوقف بعد أسبوع بلا استخدام، فأعد تشغيله من لوحة Supabase.') }
+async function rpc(at, name, args) {
+  let r; try { r = await fetch(at.url + '/rest/v1/rpc/' + name, { method: 'POST', cache: 'no-store', headers: { apikey: at.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code, ...args }) }) } catch { bad('تعذّر الاتصال بـ Supabase. تأكد من عنوان المشروع ومن الإنترنت. المشروع المجاني يتوقف بعد أسبوع بلا استخدام، فأعد تشغيله من لوحة Supabase.') }
   if (r.ok) return r.json()
   const e = await r.json().catch(() => ({}))
   if (e.message === 'denied') bad('كود الإعداد في Supabase يخص ملف مفتاح آخر. انسخ الكود من هنا وشغّله من جديد.')
-  if (e.code === 'PGRST202') bad('كود الإعداد لم يُشغَّل بعد. انسخه وشغّله في SQL Editor.')
+  if (e.message === 'missing') bad('هذا المستخدم حذف بياناته. حدّث القائمة.')
+  if (e.code === 'PGRST202') bad('كود الإعداد لم يُشغَّل بعد أو قديم. انسخه وشغّله في SQL Editor.')
   if (r.status === 401) bad('المفتاح العام غير صحيح. انسخ Publishable key من إعدادات المشروع.')
   bad(`لم يقبل Supabase الطلب (${r.status}). تأكد أن المشروع يعمل ثم أعد المحاولة.`)
 }
+const DAY = 864e5, kod = (p) => p.id.slice(0, 8).toUpperCase(), subbed = (p) => p.until && Date.parse(p.until) > Date.now()
+const till = (p) => !subbed(p) ? 'بلا اشتراك' : Date.parse(p.until) - Date.now() > 50 * 365 * DAY ? 'اشتراك دائم' : `مشترك حتى ${new Date(p.until).toLocaleDateString('ar-EG', { dateStyle: 'medium' })}`
 function drawUsers() {
-  const q = $('u-find').value.trim(), day = Date.now() - 7 * 864e5, L = people.filter(p => p.name.includes(q)), shown = L.slice(0, 300)
-  $('u-count').textContent = people.length ? `المسجلون: ${people.length}، منهم ${people.filter(p => Date.parse(p.last) > day).length} استخدموا التطبيق خلال آخر 7 أيام.${L.length > 300 ? ' المعروض أول 300، فاستخدم البحث.' : ''}` : 'لم يكتب أحد اسمه بعد.'
-  $('u-list').replaceChildren(...shown.map(p => { const li = el('li', ''); const b = el('b', p.name); b.dir = 'auto'; li.append(b, el('small', `آخر استخدام ${when(p.last)}، أول مرة ${when(p.first)}، الإصدار ${p.version}`)); return li }))
+  const q = $('u-find').value.trim(), only = $('u-only').value, week = Date.now() - 7 * DAY
+  const L = people.filter(p => (!q || p.name?.includes(q) || kod(p).startsWith(q.toUpperCase())) && (only === 'named' ? p.name : only === 'paid' ? subbed(p) : true)), shown = L.slice(0, 300)
+  $('u-stats').replaceChildren(...[['كل المستخدمين', people.length], ['كتبوا أسماءهم', people.filter(p => p.name).length], ['نشطون هذا الأسبوع', people.filter(p => Date.parse(p.last) > week).length], ['مشتركون', people.filter(subbed).length]].map(([k, n]) => { const d = el('div', ''); d.append(el('b', n), el('small', k)); return d }))
+  $('u-note').textContent = !people.length ? 'لم يوافق أي مستخدم على الظهور هنا بعد.' : !L.length ? 'لا توجد نتائج.' : L.length > 300 ? 'المعروض أول 300. استخدم البحث للوصول إلى الباقي.' : ''
+  $('u-list').replaceChildren(...shown.map(p => {
+    const li = el('li', ''), b = el('b', p.name || 'بلا اسم'), days = document.createElement('select'), row = el('div', '')
+    b.dir = 'auto'; days.setAttribute('aria-label', 'مدة الاشتراك'); days.append(...[[30, 'شهر'], [90, '3 أشهر'], [365, 'سنة'], [36500, 'دائم'], [7, 'أسبوع تجربة'], ...(subbed(p) ? [[0, 'إلغاء الاشتراك']] : [])].map(([v, t]) => new Option(t, v)))
+    row.className = 'grant'; row.append(days, el('button', subbed(p) ? 'تعديل الاشتراك' : 'تفعيل الاشتراك', () => grant(p, +days.value, days.selectedOptions[0].text)))
+    li.append(b, el('small', `الكود ${kod(p)}، ${till(p)}`), el('small', `آخر استخدام ${when(p.last)}، أول مرة ${when(p.first)}، الإصدار ${p.version}`), row); return li
+  }))
 }
-async function loadUsers() { status('جارٍ تحميل الأسماء…'); people = await names(feed.users); drawUsers(); status('') }
-$('u-find').oninput = () => people && drawUsers()
+function grant(p, days, label) {
+  const who = `${p.name || 'بلا اسم'} (${kod(p)})`; if (!confirm(days ? `${subbed(p) ? 'إضافة' : 'تفعيل'} اشتراك «${label}» للمستخدم ${who}؟` : `إلغاء اشتراك ${who}؟`)) return
+  busy(async () => { status('جارٍ الحفظ…'); p.until = (await rpc(feed.users, 'anjez_grant', { p_id: p.id, p_days: days })).until; drawUsers(); status(days ? 'تم. يظهر عند المستخدم فور ضغطه «تحقق من اشتراكي»، أو وحده خلال 12 ساعة من الاستخدام.' : 'أُلغي الاشتراك. يصل إلى هاتف المستخدم خلال 12 ساعة من الاستخدام.') })
+}
+async function loadUsers() { status('جارٍ تحميل المستخدمين…'); people = await rpc(feed.users, 'anjez_list'); drawUsers(); status('') }
+$('u-find').oninput = $('u-only').onchange = () => people && drawUsers()
 $('u-load').onclick = () => busy(loadUsers)
 $('u-sql').onclick = () => busy(async () => { const r = await fetch('users.sql', { cache: 'no-store' }); if (!r.ok) bad('ملف users.sql غير موجود بجانب هذه الصفحة. ارفعه إلى مجلد admin.'); await navigator.clipboard.writeText((await r.text()).replace('__CODE__', await hex(enc.encode(code)))); status('نُسخ الكود. الصقه في SQL Editor واضغط Run.') })
 // المفتاح يُنشر للجميع داخل التطبيق، فلا يُقبل هنا مفتاح سري أبدًا
@@ -107,11 +121,31 @@ form('u-setup', async () => {
   const url = $('u-url').value.trim().replace(/\/+$/, ''), key = $('u-key').value.trim()
   if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)) bad('عنوان المشروع غير صحيح. مثاله: https://abcdefghijklmnopqrst.supabase.co')
   if (!publicKey(key)) bad('هذا ليس المفتاح العام. انسخ Publishable key، ولا تستخدم Secret key لأنه يفتح كل بيانات مشروعك.')
-  status('جارٍ الفحص…'); const L = await names({ url, key })
-  if (!confirm('تشغيل تسجيل الأسماء؟ سيسأل التطبيق كل مستخدم عن اسمه مرة واحدة، ويمكنه التخطي.')) { status(''); return }
+  status('جارٍ الفحص…'); const L = await rpc({ url, key }, 'anjez_list')
+  if (!confirm('تشغيل قائمة المستخدمين؟ سيسأل التطبيق كل مستخدم عن اسمه مرة واحدة، ويمكنه المتابعة بلا اسم أو رفض الإرسال.')) { status(''); return }
   await publish(f => { f.users = { url, key } }, 'Turn on names'); people = L; drawUsers(); $('u-setup').reset(); status('يعمل الآن. ' + SOON)
 })
-$('u-stop').onclick = () => { if (confirm('إيقاف تسجيل الأسماء؟ الأسماء المسجلة تبقى محفوظة في مشروعك.')) busy(async () => { await publish(f => { f.users = null }, 'Turn off names'); people = null; status('توقف تسجيل الأسماء.') }) }
+$('u-stop').onclick = () => { if (feed.paid?.on) { status('أوقف الاشتراك من تبويب «الاشتراك» أولًا، لأن التفعيل يعتمد على هذه القائمة.', true); return } if (confirm('إيقاف قائمة المستخدمين؟ المسجلون يبقون محفوظين في مشروعك.')) busy(async () => { await publish(f => { f.users = null }, 'Turn off names'); people = null; status('توقف التسجيل.') }) }
+
+// ---------- الاشتراك ----------
+const CATS = { pdf: 'ملفات PDF', docs: 'مستندات وتحويل', image: 'الصور', media: 'الفيديو والصوت', make: 'خطابات وعقود وفواتير', calc: 'حاسبات ومحوّلات', text: 'النصوص', live: 'أدوات تفاعلية' }
+$('d-cats').append(...Object.entries(CATS).map(([k, l]) => { const a = el('label', ''), i = document.createElement('input'); i.type = 'checkbox'; i.value = k; a.className = 'check'; a.append(i, el('span', l)); return a }))
+const catBoxes = () => [...$('d-cats').querySelectorAll('input')]
+function drawPaid() {
+  const p = feed.paid; $('d-now').textContent = p?.on ? `الاشتراك يعمل منذ ${when(p.at)}.` : 'التطبيق مجاني بالكامل الآن. لا يتغير شيء عند المستخدمين حتى تشغّل الاشتراك.'
+  $('d-on').checked = !!p?.on; $('d-price').value = p?.price || ''; $('d-info').value = p?.info || ''; $('d-link').value = p?.link || ''; $('d-free').value = p?.free ?? 14
+  catBoxes().forEach(b => { b.checked = !p?.cats?.length || p.cats.includes(b.value) })
+}
+form('p-paid', async () => {
+  const on = $('d-on').checked, was = feed.paid?.on, price = $('d-price').value.trim(), info = $('d-info').value.trim(), link = $('d-link').value.trim(), free = +$('d-free').value, picked = catBoxes().filter(b => b.checked).map(b => b.value), cats = picked.length === Object.keys(CATS).length ? [] : picked
+  if (on) {
+    if (!feed.users) bad('شغّل قائمة المستخدمين من تبويب «المستخدمون» أولًا. من دونها لا يمكنك تفعيل اشتراك أحد.')
+    if (!price) bad('اكتب السعر.'); if (!info && !link) bad('اكتب طريقة الدفع أو رابط التواصل، حتى يعرف المستخدم كيف يشترك.'); if (!picked.length) bad('اختر قسمًا مدفوعًا واحدًا على الأقل.')
+  }
+  if (!was && on && !confirm(`تشغيل الاشتراك؟ بعد ${free} يومًا تُقفل ${cats.length ? 'الأقسام المحددة' : 'كل الأدوات'} عند من ليس مشتركًا.`)) return
+  if (was && !on && !confirm('إيقاف الاشتراك وجعل التطبيق مجانيًا للجميع؟')) return
+  status('جارٍ الحفظ…'); await publish(f => { f.paid = { on, at: on && was ? f.paid.at : Date.now(), price, info, ...(link && { link }), free, cats } }, 'Subscription settings'); drawPaid(); status(on ? 'حُفظت إعدادات الاشتراك. ' + SOON : 'حُفظ. التطبيق مجاني للجميع.')
+})
 
 // أول ملف داخل zip هو update.json بلا ضغط، فيُقرأ مباشرة
 function readMeta(buf) {
